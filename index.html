@@ -372,7 +372,8 @@ details.more > summary:hover{text-decoration:underline}
 .mon-cur{display:grid;place-items:center;text-align:center;font-weight:600;padding:var(--s2) var(--s3);white-space:nowrap}
 .mon-back{border:0;background:none;color:var(--accent);font:inherit;font-size:var(--fs-m);cursor:pointer;padding:var(--s1) var(--s2);margin-left:auto}
 .mon-back:hover{text-decoration:underline}
-.mon-back.is-now{display:none}
+.mon-back{max-height:3em;overflow:hidden;transition:max-height .32s cubic-bezier(.3,.7,.2,1),opacity .25s,padding .32s cubic-bezier(.3,.7,.2,1)}
+.mon-back.is-now{max-height:0;opacity:0;padding-block:0;pointer-events:none;visibility:hidden;transition:max-height .32s cubic-bezier(.3,.7,.2,1),opacity .15s,padding .32s cubic-bezier(.3,.7,.2,1),visibility 0s .32s}
 #yearSeg{margin-bottom:var(--s3)}
 /* график недель: листается вбок, у каждой недели номер, по нажатию — подробности */
 #yearChart,#lifeChart,.stack > .card,.two > .card{min-width:0}
@@ -2295,9 +2296,30 @@ async function renderMonth() {
   $('monSummary').innerHTML = sum;
   $('v-mesyac').classList.remove('busy');
 }
-$('monPrev').onclick = () => { curM--; if (curM < 0) { curM = 11; curY--; } renderMonth(); };
-$('monNext').onclick = () => { if (curY * 12 + curM >= 2029 * 12 + 11) return; curM++; if (curM > 11) { curM = 0; curY++; } renderMonth(); };
-$('monNow').onclick = () => { curY = now.getFullYear(); curM = now.getMonth(); renderMonth(); };
+// мягкая смена месяца: пока новый месяц считается, виден старый; потом старый уходит со сдвигом, новый проявляется
+let monAnim = false;
+function monGo(y, m) {
+  const dir = Math.sign((y * 12 + m) - (curY * 12 + curM)); if (!dir || monAnim) return;
+  const gEl = document.querySelector('#v-mesyac .mon-grid'), box = gEl && gEl.parentElement;
+  if (!gEl || !gEl.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { curY = y; curM = m; return renderMonth(); }
+  monAnim = true; const EZ = 'cubic-bezier(.3,.7,.2,1)';
+  if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
+  const ghost = gEl.cloneNode(true); ghost.removeAttribute('id'); ghost.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+  ghost.setAttribute('aria-hidden', 'true'); ghost.inert = true;
+  Object.assign(ghost.style, { position: 'absolute', left: gEl.offsetLeft + 'px', top: gEl.offsetTop + 'px', width: gEl.offsetWidth + 'px', margin: 0, pointerEvents: 'none', zIndex: 1 });
+  box.appendChild(ghost); gEl.style.opacity = '0';
+  curY = y; curM = m; const r = renderMonth();
+  requestAnimationFrame(() => {
+    ghost.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-dir * 24}px)` }], { duration: 180, easing: 'ease-in', fill: 'forwards' }).onfinish = () => ghost.remove();
+    gEl.style.opacity = '';
+    gEl.animate([{ opacity: 0, transform: `translateX(${dir * 24}px)` }, { opacity: 1, transform: 'none' }], { duration: 300, delay: 70, easing: EZ, fill: 'backwards' }).onfinish = () => { monAnim = false; };
+  });
+  setTimeout(() => { monAnim = false; }, 650);
+  return r;
+}
+$('monPrev').onclick = () => { let y = curY, m = curM - 1; if (m < 0) { m = 11; y--; } monGo(y, m); };
+$('monNext').onclick = () => { if (curY * 12 + curM >= 2029 * 12 + 11) return; let y = curY, m = curM + 1; if (m > 11) { m = 0; y++; } monGo(y, m); };
+$('monNow').onclick = () => monGo(now.getFullYear(), now.getMonth());
 
 /* ---------- Год ---------- */
 const YEARS = [2026, 2027, 2028, 2029];
