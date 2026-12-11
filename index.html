@@ -2679,7 +2679,7 @@ const done = {};
 function route(ev) {
   let v = (location.hash || '').slice(1); if (!VIEWS.includes(v)) v = 'karta';
   VIEWS.forEach(x => { $('v-' + x).hidden = x !== v; });
-  if (v === 'sfery' && ev) { const sv = $('v-sfery'), nav = document.querySelector('nav.tabs'), t = sv.getBoundingClientRect().top + scrollY - (nav ? nav.offsetHeight : 0) - (parseFloat(getComputedStyle(nav || sv).top) || 0) - 12; if (scrollY > t) window.scrollTo({ top: Math.max(0, t), behavior: 'instant' }); const sn = $('sphNav'); if (sn) sn.scrollLeft = 0; }
+  if (ev) { const sv = $('v-' + v), nav = document.querySelector('nav.tabs'), t = sv.getBoundingClientRect().top + scrollY - (nav ? nav.offsetHeight : 0) - (parseFloat(getComputedStyle(nav || sv).top) || 0) - 12; if (scrollY > t) window.scrollTo({ top: Math.max(0, t), behavior: 'instant' }); const sn = v === 'sfery' && $('sphNav'); if (sn) sn.scrollLeft = 0; }
   document.body.dataset.v = v;
   document.querySelectorAll('.tabs a').forEach(a => { if (a.dataset.v === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   tabActive();
