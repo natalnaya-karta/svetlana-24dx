@@ -576,15 +576,7 @@ html{overflow-x:clip}
 
 Общая черта — гибкость: умение подстраиваться, меняться и жить в переменах.">?</span></span><div class="bar"><span style="width:40%;color:var(--cross)"></span></div><span>4</span></div><div class="bar-row"><span class="bl"><svg class="bi" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h18"></path><path d="M6 12a6 6 0 0 0 12 0" fill="currentColor" fill-opacity=".35"></path></svg>Ниже горизонта<span class="info" tabindex="0" role="note" aria-label="Справка" data-tip="Нижняя половина карты — 1–6 дома, под линией горизонта.
 
-Чем больше в ней планет, тем сильнее опора на личное: дом, близких, собственные ощущения и внутреннюю работу.">?</span></span><div class="bar"><span style="width:40%;color:var(--muted)"></span></div><span>4</span></div><div class="bar-row"><span class="bl"><svg class="bi" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor" fill-opacity=".35"></path></svg>Восток карты<span class="info" tabindex="0" role="note" aria-label="Справка" data-tip="Планеты в 10–3 домах, в восточной половине карты. Чем их больше, тем больше вы сами определяете свою жизнь и меньше зависите от обстоятельств и других людей.">?</span></span><div class="bar"><span style="width:80%;color:var(--muted)"></span></div><span>8</span></div></div><p class="caption" data-sp="1">Восточная половина карты сильно преобладает (8 из 10 планет): жизнь во многом строится собственными решениями, а не обстоятельствами. Над горизонтом шесть планет, и четыре из них собрались у вершины карты: карьера, статус и публичная роль — одна из главных тем.</p><p class="caption" data-sp="1">Кардинальный крест<span class="info gl-i" tabindex="0" role="note" aria-label="Что это" data-g="kard" data-th="Кардинальный крест" data-tb="Крест — группа из четырёх знаков, которые стоят под прямым углом друг к другу и действуют похоже. Кардинальный крест — знаки, с которых начинаются времена года.
-
-Знаки: Овен, Рак, Весы, Козерог.
-
-Общая черта — инициатива: умение начинать, брать решение на себя и запускать новое." data-tip="Кардинальный крест. Крест — группа из четырёх знаков, которые стоят под прямым углом друг к другу и действуют похоже. Кардинальный крест — знаки, с которых начинаются времена года.
-
-Знаки: Овен, Рак, Весы, Козерог.
-
-Общая черта — инициатива: умение начинать, брать решение на себя и запускать новое.">?</span> ведущий (5 планет): вы умеете начинать и брать инициативу на себя.</p></div>
+Чем больше в ней планет, тем сильнее опора на личное: дом, близких, собственные ощущения и внутреннюю работу.">?</span></span><div class="bar"><span style="width:40%;color:var(--muted)"></span></div><span>4</span></div><div class="bar-row"><span class="bl"><svg class="bi" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor" fill-opacity=".35"></path></svg>Восток карты<span class="info" tabindex="0" role="note" aria-label="Справка" data-tip="Планеты в 10–3 домах, в восточной половине карты. Чем их больше, тем больше вы сами определяете свою жизнь и меньше зависите от обстоятельств и других людей.">?</span></span><div class="bar"><span style="width:80%;color:var(--muted)"></span></div><span>8</span></div></div><p class="caption" data-sp="1">Восточная половина карты сильно преобладает (8 из 10 планет): жизнь во многом строится собственными решениями, а не обстоятельствами. Над горизонтом шесть планет, и четыре из них собрались у вершины карты: карьера, статус и публичная роль — одна из главных тем.</p><p class="caption" data-sp="1">Кардинальный крест ведущий (5 планет): вы умеете начинать и брать инициативу на себя.</p></div>
     </div>
     </div>
   </section>
@@ -2650,7 +2642,7 @@ async function renderNear() {
   const run = root => {
     if (busy) return; busy = true;
     const used = new Map();
-    const usedIn = b => { if (!used.has(b)) used.set(b, new Set([...b.querySelectorAll('.gl-i')].map(e => e.dataset.g))); return used.get(b); };
+    const usedIn = b => { if (!used.has(b)) { const st = new Set([...b.querySelectorAll('.gl-i')].map(e => e.dataset.g)); b.querySelectorAll('.info:not(.gl-i)').forEach(e => { const lab = (e.parentElement && e.parentElement.textContent || '').replace(e.textContent, ''); for (const [k, re] of G) if (re.test(lab)) st.add(k); }); used.set(b, st); } return used.get(b); };
     const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => (!n.data.trim() || !n.parentElement || n.parentElement.closest(SKIP) || !n.parentElement.closest('main')) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
     const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
     nodes.forEach(n => {
