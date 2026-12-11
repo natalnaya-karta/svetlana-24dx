@@ -2689,14 +2689,6 @@ function route(ev) {
   if (v === 'daty' && !done.d) { done.d = 1; renderLife().then(renderNear); }
 }
 window.addEventListener('hashchange', route);
-document.addEventListener('click', e => {
-  const a = e.target.closest('#heroDay, #nowStrip a[href="#mesyac"]'); if (!a) return;
-  e.preventDefault(); if (location.hash !== '#mesyac') location.hash = 'mesyac';
-  const go = () => { const h = document.querySelector('#v-mesyac .mg-cal h3'), bar = $('monWrap'); if (!h || !bar) return;
-    const top = parseFloat(getComputedStyle(bar).top) || 0;
-    window.scrollTo({ top: Math.max(0, h.getBoundingClientRect().top + scrollY - top - bar.offsetHeight - 12), behavior: 'instant' }); };
-  setTimeout(() => { go(); requestAnimationFrame(go); setTimeout(go, 250); }, 30);
-});
 setTimeout(async () => { try { await computeYear(now.getFullYear()); await computeYear(now.getFullYear() + 1); if (selYear !== now.getFullYear() && selYear !== now.getFullYear() + 1) await computeYear(selYear); } catch (e) {} }, 1200);
 route();
 })();
